@@ -683,36 +683,54 @@ startRotation();
 
 }
 
-/* One-time entrances; content stays visible if JavaScript or observers are unavailable. */
+/* Prepare off-screen entrances before scrolling; never hide already-visible content. */
 (() => {
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  if (preference.matches || !('IntersectionObserver' in window) || !Element.prototype.animate) return;
   const active = new Map();
-  const reveal = (element, delay = 0) => {
-    if (preference.matches || element.contains(document.activeElement)) return;
+  const prepare = (element, delay = 0) => {
+    if (element.contains(document.activeElement)) return null;
     const animation = element.animate([
       { opacity: 0, transform: 'translateY(24px)' },
       { opacity: 1, transform: 'translateY(0)' }
     ], { duration: 900, delay, easing: 'cubic-bezier(.2, .65, .3, 1)', fill: 'backwards' });
+    animation.pause();
+    animation.currentTime = 0;
     active.set(element, animation);
     animation.onfinish = animation.oncancel = () => active.delete(element);
+    return animation;
   };
   document.querySelectorAll('.hero-content, .service-hero-text').forEach(group => {
-    [...group.children].forEach((element, index) => reveal(element, index * 110));
+    [...group.children].forEach((element, index) => prepare(element, index * 110)?.play());
   });
   const observer = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
-      reveal(entry.target, Math.min(index % 3, 2) * 130);
+      const animation = active.get(entry.target);
+      if (animation) {
+        animation.effect.updateTiming({ delay: Math.min(index % 3, 2) * 130 });
+        animation.play();
+      }
       observer.unobserve(entry.target);
     });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.section-heading, .trust-grid > div, .service-card, .process-image-wrap, .process-content, .industry-grid > article, .testimonial-intro, .testimonial-carousel, .quote-copy, .quote-form, .service-hero-photo, .service-article > section, .service-enquiry, .service-related').forEach(element => observer.observe(element));
+  }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
+  document.querySelectorAll('.section-heading, .trust-grid > div, .service-card, .process-image-wrap, .process-content, .industry-grid > article, .testimonial-intro, .testimonial-carousel, .quote-copy, .quote-form, .service-hero-photo, .service-article > section, .service-enquiry, .service-related').forEach(element => {
+    const rect = element.getBoundingClientRect();
+    if (rect.top < innerHeight && rect.bottom > 0) return;
+    if (prepare(element)) observer.observe(element);
+  });
   document.addEventListener('focusin', event => {
     active.forEach((animation, element) => {
-      if (element.contains(event.target)) animation.cancel();
+      if (element.contains(event.target)) {
+        observer.unobserve(element);
+        animation.cancel();
+      }
     });
   });
-  preference.addEventListener('change', () => {
-    if (preference.matches) active.forEach(animation => animation.cancel());
-  });
+  const showAll = () => {
+    observer.disconnect();
+    active.forEach(animation => animation.cancel());
+  };
+  preference.addEventListener('change', () => { if (preference.matches) showAll(); });
+  window.addEventListener('beforeprint', showAll);
+  window.addEventListener('pagehide', showAll);
 })();
