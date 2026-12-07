@@ -217,470 +217,99 @@ const reviews = [
 ];
 
 
-/* ========================================
-REVIEW ELEMENTS
-======================================== */
-
-const reviewCard =
-document.getElementById(
-    "testimonial-card"
-);
-
-const reviewText =
-document.getElementById(
-    "testimonial-text"
-);
-
-const reviewAuthor =
-document.getElementById(
-    "testimonial-author"
-);
-
-const previousButton =
-document.getElementById(
-    "testimonial-prev"
-);
-
-const nextButton =
-document.getElementById(
-    "testimonial-next"
-);
-
-const dotsContainer =
-document.getElementById(
-    "testimonial-dots"
-);
-
-
-/*
-* Only initialise the carousel if the
-* testimonial section exists.
-*/
-
-if (
-reviewCard &&
-reviewText &&
-reviewAuthor
-) {
-
-let currentReview = 0;
-
-let rotationTimer = null;
-
-let transitionTimer = null;
-
-
-const DISPLAY_TIME = 6000;
-
-const FADE_TIME = 450;
-
-const MIN_FONT_SIZE = 16;
-
-const MAX_FONT_SIZE = 24;
-
-
-/* ========================================
-    FIT REVIEW TEXT
-======================================== */
-
-function fitReviewText() {
-
-    const minFontSize = 15;
-    const maxFontSize = 24;
-
-    let fontSize = maxFontSize;
-
-    /*
-     * Always reset to the largest size first.
-     */
-
-    reviewText.style.fontSize =
-        `${fontSize}px`;
-
-
-    /*
-     * Force the browser to calculate the
-     * available dimensions.
-     */
-
-    void reviewText.offsetHeight;
-
-
-    /*
-     * Gradually reduce the font until the
-     * entire review fits inside the allocated
-     * review area.
-     */
-
-    while (
-        reviewText.scrollHeight >
-            reviewText.clientHeight &&
-        fontSize > minFontSize
-    ) {
-
-        fontSize -= 0.5;
-
-        reviewText.style.fontSize =
-            `${fontSize}px`;
-    }
-}
-
-/* ========================================
-    UPDATE DOTS
-======================================== */
-
-function updateDots() {
-
-    if (!dotsContainer) {
-        return;
-    }
-
-
-    const dots =
-        dotsContainer.querySelectorAll(
-            ".testimonial-dot"
-        );
-
-
-    dots.forEach((dot, index) => {
-
-        const active =
-            index === currentReview;
-
-
-        dot.classList.toggle(
-            "is-active",
-            active
-        );
-
-
-        if (active) {
-
-            dot.setAttribute(
-                "aria-current",
-                "true"
-            );
-
-        } else {
-
-            dot.removeAttribute(
-                "aria-current"
-            );
-        }
+/* Browse three genuine reviews at a time, without automatic rotation or resizing. */
+const notesBoard = document.querySelector('[data-review-notes]');
+if (notesBoard) {
+  let start = 0;
+  const status = document.querySelector('[data-review-status]');
+  const fitNotes = () => {
+    notesBoard.querySelectorAll('.review-note blockquote').forEach(quote => {
+      let size = 18;
+      quote.style.fontSize = `${size}px`;
+      while (quote.scrollHeight > quote.clientHeight + 1 && size > 14) {
+        size -= 0.5;
+        quote.style.fontSize = `${size}px`;
+      }
+      // Keep exceptionally long text accessible without making it too small.
+      if (quote.scrollHeight > quote.clientHeight + 1) {
+        quote.tabIndex = 0;
+        quote.setAttribute('aria-label', 'Full review, scroll to read');
+      } else {
+        quote.removeAttribute('tabindex');
+        quote.removeAttribute('aria-label');
+      }
     });
-}
-
-
-/* ========================================
-    SHOW REVIEW
-======================================== */
-
-function showReview(
-    index,
-    animate = true
-) {
-
-    currentReview =
-        (index + reviews.length) %
-        reviews.length;
-
-
-    const review =
-        reviews[currentReview];
-
-
-    /*
-      * Cancel any previous transition.
-      */
-
-    if (transitionTimer !== null) {
-
-        clearTimeout(
-            transitionTimer
-        );
+  };
+  const renderNotes = () => {
+    const fragment = document.createDocumentFragment();
+    for (let slot = 0; slot < 3; slot++) {
+      const review = reviews[(start + slot) % reviews.length];
+      const note = document.createElement('article');
+      note.className = 'review-note';
+      const stars = document.createElement('div');
+      stars.className = 'note-stars'; stars.textContent = '★★★★★'; stars.setAttribute('aria-label', '5 out of 5 stars');
+      const quote = document.createElement('blockquote'); quote.textContent = review.text;
+      const footer = document.createElement('footer');
+      const author = document.createElement('strong'); author.textContent = review.author;
+      const source = document.createElement('span'); source.textContent = 'Google review';
+      footer.append(author, source); note.append(stars, quote, footer); fragment.append(note);
     }
-
-
-    if (!animate) {
-
-        reviewText.textContent =
-            review.text;
-
-        reviewAuthor.textContent =
-            review.author;
-
-
-        requestAnimationFrame(() => {
-            fitReviewText();
-        });
-
-
-        updateDots();
-
-        return;
+    notesBoard.replaceChildren(fragment);
+    fitNotes();
+    status.textContent = `Reviews ${[0, 1, 2].map(i => (start + i) % reviews.length + 1).join(', ')} of ${reviews.length}`;
+  };
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let busy = false;
+  const enterNotes = (wait = false) => {
+    if (motion.matches) return;
+    [...notesBoard.children].forEach((note, index) => {
+      note.style.setProperty('--note-delay', `${index * 110}ms`);
+      note.classList.add('note-enter');
+      if (wait) note.classList.add('note-waiting');
+      note.addEventListener('animationend', () => note.classList.remove('note-enter'), { once: true });
+    });
+  };
+  const changeNotes = async direction => {
+    if (busy) return;
+    busy = true;
+    // Preserve space so the navigation does not jump as shorter reviews arrive.
+    notesBoard.style.minHeight = `${notesBoard.getBoundingClientRect().height}px`;
+    if (!motion.matches && notesBoard.animate) {
+      const fade = notesBoard.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+      await fade.finished.catch(() => {});
+      start = (start + direction * 3 + reviews.length) % reviews.length;
+      renderNotes();
+      enterNotes();
+      fade.cancel();
+    } else {
+      start = (start + direction * 3 + reviews.length) % reviews.length;
+      renderNotes();
     }
-
-
-    /*
-      * Fade current review out.
-      */
-
-    reviewCard.classList.add(
-        "is-changing"
-    );
-
-
-    transitionTimer =
-        setTimeout(() => {
-
-
-            /*
-              * SECURITY:
-              *
-              * textContent is used instead
-              * of innerHTML.
-              */
-
-            reviewText.textContent =
-                review.text;
-
-            reviewAuthor.textContent =
-                review.author;
-
-
-            /*
-              * Allow browser to render the
-              * new review before measuring it.
-              */
-
-            requestAnimationFrame(() => {
-
-                fitReviewText();
-
-                updateDots();
-
-
-                requestAnimationFrame(() => {
-
-                    reviewCard.classList.remove(
-                        "is-changing"
-                    );
-
-                });
-
-            });
-
-        }, FADE_TIME);
-}
-
-
-/* ========================================
-    CREATE DOTS
-======================================== */
-
-function createDots() {
-
-    if (!dotsContainer) {
-        return;
-    }
-
-
-    reviews.forEach(
-        (review, index) => {
-
-            const dot =
-                document.createElement(
-                    "button"
-                );
-
-
-            dot.type = "button";
-
-            dot.className =
-                "testimonial-dot";
-
-
-            dot.setAttribute(
-                "aria-label",
-                `Show review from ${review.author}`
-            );
-
-
-            dot.addEventListener(
-                "click",
-                () => {
-
-                    stopRotation();
-
-                    showReview(index);
-
-                    startRotation();
-                }
-            );
-
-
-            dotsContainer.appendChild(
-                dot
-            );
+    busy = false;
+  };
+  document.querySelector('[data-review-prev]').addEventListener('click', () => changeNotes(-1));
+  document.querySelector('[data-review-next]').addEventListener('click', () => changeNotes(1));
+  renderNotes();
+  if ('IntersectionObserver' in window && !motion.matches) {
+    enterNotes(true);
+    const notesObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('note-waiting');
+          notesObserver.unobserve(entry.target);
         }
-    );
-
-
-    updateDots();
-}
-
-
-/* ========================================
-    AUTOMATIC ROTATION
-======================================== */
-
-function startRotation() {
-
-    stopRotation();
-
-
-    rotationTimer =
-        setInterval(
-            () => {
-
-                showReview(
-                    currentReview + 1
-                );
-
-            },
-            DISPLAY_TIME
-        );
-}
-
-
-function stopRotation() {
-
-    if (rotationTimer !== null) {
-
-        clearInterval(
-            rotationTimer
-        );
-
-        rotationTimer = null;
-    }
-}
-
-
-/* ========================================
-    NEXT / PREVIOUS BUTTONS
-======================================== */
-
-if (nextButton) {
-
-    nextButton.addEventListener(
-        "click",
-        () => {
-
-            stopRotation();
-
-            showReview(
-                currentReview + 1
-            );
-
-            startRotation();
-        }
-    );
-}
-
-
-if (previousButton) {
-
-    previousButton.addEventListener(
-        "click",
-        () => {
-
-            stopRotation();
-
-            showReview(
-                currentReview - 1
-            );
-
-            startRotation();
-        }
-    );
-}
-
-
-/* ========================================
-    PAUSE ON HOVER
-======================================== */
-
-reviewCard.addEventListener(
-    "mouseenter",
-    stopRotation
-);
-
-
-reviewCard.addEventListener(
-    "mouseleave",
-    startRotation
-);
-
-
-/* ========================================
-    PAUSE WHEN FOCUSED
-======================================== */
-
-reviewCard.addEventListener(
-    "focusin",
-    stopRotation
-);
-
-
-reviewCard.addEventListener(
-    "focusout",
-    startRotation
-);
-
-
-/* ========================================
-    REFIT ON WINDOW RESIZE
-======================================== */
-
-window.addEventListener(
-    "resize",
-    () => {
-
-        fitReviewText();
-    }
-);
-
-
-/* ========================================
-    REDUCED MOTION
-======================================== */
-
-const reducedMotion =
-    window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
-
-
-if (reducedMotion.matches) {
-
-    reviewCard.style.transition =
-        "none";
-}
-
-
-/* ========================================
-    INITIALISE
-======================================== */
-
-createDots();
-
-showReview(
-    0,
-    false
-);
-
-startRotation();
-
+      });
+    }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
+    [...notesBoard.children].forEach(note => notesObserver.observe(note));
+    motion.addEventListener('change', () => {
+      if (motion.matches) {
+        notesObserver.disconnect();
+        notesBoard.querySelectorAll('.note-enter').forEach(note => note.classList.remove('note-enter', 'note-waiting'));
+      }
+    });
+  }
+  window.addEventListener('resize', () => { notesBoard.style.minHeight = ''; fitNotes(); });
+  if (document.fonts) document.fonts.ready.then(fitNotes);
 }
 
 /* Prepare off-screen entrances before scrolling; never hide already-visible content. */
@@ -713,7 +342,7 @@ startRotation();
       observer.unobserve(entry.target);
     });
   }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
-  document.querySelectorAll('.section-heading, .trust-grid > div, .service-card, .process-image-wrap, .process-content, .industry-grid > article, .testimonial-intro, .testimonial-carousel, .quote-copy, .quote-form, .service-hero-photo, .service-article > section, .service-enquiry, .service-related').forEach(element => {
+  document.querySelectorAll('.section-heading, .trust-grid > div, .service-card, .process-image-wrap, .process-content, .industry-grid > article, .testimonial-intro, .quote-copy, .quote-form, .service-hero-photo, .service-article > section, .service-enquiry, .service-related').forEach(element => {
     const rect = element.getBoundingClientRect();
     if (rect.top < innerHeight && rect.bottom > 0) return;
     if (prepare(element)) observer.observe(element);
