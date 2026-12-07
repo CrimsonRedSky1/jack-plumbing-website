@@ -691,18 +691,18 @@ startRotation();
   const reveal = (element, delay = 0) => {
     if (preference.matches || element.contains(document.activeElement)) return;
     const animation = element.animate([
-      { opacity: 0, transform: 'translateY(18px)' },
+      { opacity: 0, transform: 'translateY(24px)' },
       { opacity: 1, transform: 'translateY(0)' }
-    ], { duration: 580, delay, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' });
+    ], { duration: 900, delay, easing: 'cubic-bezier(.2, .65, .3, 1)', fill: 'backwards' });
     active.set(element, animation);
     animation.onfinish = animation.oncancel = () => active.delete(element);
   };
   document.querySelectorAll('.hero-content, .service-hero-text').forEach(group => {
-    [...group.children].forEach((element, index) => reveal(element, index * 75));
+    [...group.children].forEach((element, index) => reveal(element, index * 110));
   });
   const observer = new IntersectionObserver(entries => {
     entries.filter(entry => entry.isIntersecting).forEach((entry, index) => {
-      reveal(entry.target, Math.min(index % 3, 2) * 85);
+      reveal(entry.target, Math.min(index % 3, 2) * 130);
       observer.unobserve(entry.target);
     });
   }, { threshold: 0.08 });
