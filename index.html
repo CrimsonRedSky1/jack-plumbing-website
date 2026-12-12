@@ -424,19 +424,57 @@
 
           <div class="testimonial-intro">
             <p class="eyebrow eyebrow-light">Google reviews</p>
-            <h2 id="testimonial-title">Trusted by our customers.</h2>
+            <h2 id="testimonial-title">Trusted by<br />our customers.</h2>
             <p class="testimonial-subtitle">
               See what customers across Singapore have to say about TNE Plumbing.
             </p>
           </div>
 
-          <div class="testimonial-carousel">
-            <div class="review-notes" data-review-notes><article class="review-note"><div class="note-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>We had our kitchen sink had a choke prob as the waste water was flooding the kitchen floor , Thong Nian Jack Goh came to assess the prob n reassure us that his staff can solve such prob , at short notice of only two days , his team of staff came n clear the blockage n also did a CCTV scan to ensure the drain are cleared . It was a great relief to have our prob rectify with minimum inconvenient . Highly recommend to anyone who seek a speedy solution to their drainage prob. Richard Chan , Bedok</blockquote><footer><strong>Richard Chan</strong><span>Google review</span></footer></article><article class="review-note"><div class="note-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>Excellent service! I contacted Jack regarding a choked pipe and he was incredibly swift with his response. His team arrived on time, cleared the choke efficiently, and charged a fair price. Highly recommend Jack and his team~</blockquote><footer><strong>WY Chong</strong><span>Google review</span></footer></article><article class="review-note"><div class="note-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>WAH very good company help me alot leh the head contractor himself help do the pipe when chose jetting all very nice to do business with wah even send home</blockquote><footer><strong>KingSherDipØ</strong><span>Google review</span></footer></article></div>
-            <div class="review-notes-controls">
-              <button type="button" data-review-prev aria-label="Previous three reviews">←</button>
-              <span class="sr-only" data-review-status aria-live="polite">Reviews 1, 2, 3 of 10</span>
-              <button type="button" data-review-next aria-label="Next three reviews">→</button>
+          <div class="testimonial-carousel" aria-live="polite">
+
+            <article class="testimonial-card" id="testimonial-card">
+
+              <div class="testimonial-rating" aria-label="5 out of 5 stars">
+                ★★★★★
+              </div>
+
+              <blockquote id="testimonial-text"></blockquote>
+
+              <div class="testimonial-author">
+                <strong id="testimonial-author"></strong>
+                <span>Google review</span>
+              </div>
+
+            </article>
+
+            <div class="testimonial-controls">
+
+              <button
+                class="testimonial-arrow"
+                id="testimonial-prev"
+                type="button"
+                aria-label="Previous review"
+              >
+                ←
+              </button>
+
+              <div
+                class="testimonial-dots"
+                id="testimonial-dots"
+                aria-label="Review selection"
+              ></div>
+
+              <button
+                class="testimonial-arrow"
+                id="testimonial-next"
+                type="button"
+                aria-label="Next review"
+              >
+                →
+              </button>
+
             </div>
+
             <a
               class="google-reviews-link"
               href="https://www.google.com/maps/place/Thong+Nian+Engineering+Pte+Ltd/"
