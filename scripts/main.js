@@ -363,3 +363,45 @@ if (notesBoard) {
   window.addEventListener('beforeprint', showAll);
   window.addEventListener('pagehide', showAll);
 })();
+
+/* Mobile-only service browsing; desktop remains a full grid. */
+(() => {
+  const grid = document.querySelector('.service-grid');
+  const controls = document.querySelector('.mobile-service-controls');
+  if (!grid || !controls) return;
+  const mobile = matchMedia('(max-width: 620px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const cards = [...grid.querySelectorAll('.service-card')];
+  const prev = controls.querySelector('[data-service-prev]');
+  const next = controls.querySelector('[data-service-next]');
+  const status = controls.querySelector('[data-service-status]');
+  const step = () => cards[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(grid).columnGap) || 0);
+  const index = () => Math.max(0, Math.min(cards.length - 1, Math.round(grid.scrollLeft / step())));
+  const update = () => {
+    controls.hidden = !mobile.matches;
+    if (mobile.matches) {
+      grid.tabIndex = 0;
+      grid.setAttribute('aria-label', 'Plumbing services. Swipe or use arrow keys to browse.');
+    } else {
+      grid.removeAttribute('tabindex');
+      grid.removeAttribute('aria-label');
+    }
+    const current = index();
+    prev.disabled = current === 0;
+    next.disabled = current === cards.length - 1;
+    status.textContent = `Service ${current + 1} of ${cards.length}`;
+  };
+  const move = direction => grid.scrollTo({left: Math.max(0, Math.min(cards.length - 1, index() + direction)) * step(), behavior: reduced.matches ? 'instant' : 'smooth'});
+  prev.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  grid.addEventListener('keydown', event => {
+    if (mobile.matches && event.target === grid && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      event.preventDefault(); move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+  let timer;
+  grid.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(update, 100); }, {passive: true});
+  mobile.addEventListener('change', () => { grid.scrollLeft = 0; update(); });
+  new ResizeObserver(update).observe(grid);
+  update();
+})();

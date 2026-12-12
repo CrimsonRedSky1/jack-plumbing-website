@@ -856,3 +856,15 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
  .brand-wordmark strong { font-size: 16px; }
  .brand-wordmark small { font-size: 7px; }
 }
+
+.mobile-service-controls { display: none; }
+@media (max-width: 620px) {
+ .service-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 100%; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-block: 8px 18px; scrollbar-width: thin; scrollbar-color: var(--blue) var(--sky); }
+ .service-grid .service-card { scroll-snap-align: start; scroll-snap-stop: always; }
+ .mobile-service-controls:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; }
+ .mobile-service-controls p { margin: 0; color: var(--slate); font-size: 14px; }
+ .mobile-service-controls > div { display: flex; gap: 10px; }
+ .mobile-service-controls button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--navy); font-size: 23px; }
+ .mobile-service-controls button:disabled { opacity: .35; cursor: default; }
+ .mobile-service-controls button:focus-visible, .service-grid:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+}
