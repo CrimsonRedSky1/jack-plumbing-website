@@ -776,3 +776,64 @@ startRotation();
   new ResizeObserver(update).observe(grid);
   update();
 })();
+
+/* Mobile fixed-background fallback: anchor each tile to viewport coordinates. */
+(() => {
+  const sections = [...document.querySelectorAll('.brands-section, .process-section, .quote-section, .service-page .service-enquiry, .service-page .service-faq')];
+  if (!sections.length) return;
+  const mobile = matchMedia('(max-width: 1000px), (pointer: coarse)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const enabled = mobile.matches && !reduced.matches;
+    // Read all positions before changing styles to avoid repeated layout work.
+    const positions = enabled ? sections.map(section => section.getBoundingClientRect().top) : [];
+    sections.forEach((section, index) => {
+      if (enabled) {
+        section.style.backgroundAttachment = 'scroll';
+        section.style.backgroundOrigin = 'border-box';
+        section.style.backgroundPosition = `center ${-positions[index]}px`;
+      } else {
+        section.style.removeProperty('background-attachment');
+        section.style.removeProperty('background-origin');
+        section.style.removeProperty('background-position');
+      }
+    });
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule, { passive: true });
+  window.addEventListener('pageshow', schedule);
+  window.addEventListener('load', schedule);
+  mobile.addEventListener('change', schedule);
+  reduced.addEventListener('change', schedule);
+  if (window.visualViewport) visualViewport.addEventListener('resize', schedule, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
+  update();
+})();
+
+/* Automatically rotating service announcements. */
+(() => {
+  const messages = [...document.querySelectorAll('.announcement-message p')];
+  if (messages.length < 2) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, timer;
+  const schedule = () => {
+    clearInterval(timer);
+    if (document.hidden || reduced.matches) return;
+    timer = setInterval(() => {
+      messages[current].hidden = true;
+      current = (current + 1) % messages.length;
+      const message = messages[current];
+      message.hidden = false;
+      message.animate([
+        { opacity: 0, transform: 'translateY(5px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 450, easing: 'ease-out' });
+    }, 5500);
+  };
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener('change', schedule);
+  schedule();
+})();
