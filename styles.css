@@ -39,7 +39,7 @@ h3 { font-size: 23px; }
 h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
 
 .utility-bar { color: #d9f8fc; background: var(--navy-deep); font-size: 13px; }
-.utility-inner { display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 18px; }
+.utility-inner { display: flex; align-items: center; justify-content: space-between; min-height: 28px; gap: 18px; }
 .utility-inner p { display: flex; align-items: center; margin: 0; }
 .utility-inner a { color: var(--white); font-weight: 700; text-decoration: none; }
 .pulse-dot { width: 7px; height: 7px; margin-right: 8px; background: var(--aqua); border-radius: 999px; box-shadow: 0 0 0 4px rgba(25,191,209,.18); }
@@ -476,7 +476,7 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
 
 @media (max-width: 720px) {
   .container { width: min(100% - 32px, 560px); }
-  .utility-inner { min-height: 34px; font-size: 11px; }
+  .utility-inner { min-height: 24px; font-size: 11px; }
   .utility-inner p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .utility-inner a { white-space: nowrap; }
   .nav-wrap { min-height: 68px; }
@@ -854,17 +854,10 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
  .industry-symbol { margin-bottom: 16px; }
 }
 
-/* Compact rotating highlights above the main navigation. */
-.utility-inner { min-height: 36px; }
-.announcement { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-.announcement .pulse-dot { flex-shrink: 0; margin-right: 3px; }
-.announcement-message { min-width: 0; flex: 1; }
-.utility-inner .announcement-message p { display: block; line-height: 1.5; white-space: normal; }
+/* Rotating highlights above the main navigation. */
+.announcement { width: 100%; text-align: center; color: white; font-weight: 700; }
+.utility-inner .announcement-message p { display: block; white-space: normal; line-height: 1.5; }
 .utility-inner .announcement-message p[hidden] { display: none; }
-.announcement-message strong { color: #fff; font-weight: 700; }
 @media (max-width: 620px) {
-  .utility-inner { flex-wrap: wrap; justify-content: center; gap: 0; padding-top: 3px; padding-bottom: 3px; }
-  .announcement { flex-basis: 100%; gap: 6px; }
-  .announcement-message { min-height: 24px; display: flex; align-items: center; font-size: 12px; }
-  .utility-inner > a { font-size: 12px; padding: 2px 0; }
+  .announcement { font-size: 12px; padding-block: 3px; }
 }
