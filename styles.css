@@ -685,10 +685,10 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
   .service-page .service-hero, .service-page .site-footer, .service-page .service-enquiry, .service-page .service-faq { background-image: none; }
 }
 
-/* Stationary pattern, revealed only through pale-blue sections. */
+/* Section backgrounds scroll with the page. */
 .brands-section, .process-section, .quote-section,
 .service-page .service-enquiry, .service-page .service-faq {
-  background-attachment: fixed;
+  background-attachment: scroll;
   background-position: center top;
 }
 .service-page .service-hero { background-image: radial-gradient(ellipse at top right, #0b5165, var(--navy) 65%); background-size: cover; }
@@ -859,5 +859,7 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
 .utility-inner .announcement-message p { display: block; white-space: normal; line-height: 1.5; }
 .utility-inner .announcement-message p[hidden] { display: none; }
 @media (max-width: 620px) {
+  .utility-bar .utility-inner { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: 16px; box-sizing: border-box; }
   .announcement { font-size: 12px; padding-block: 3px; }
+  .announcement-message p { text-align: center; }
 }

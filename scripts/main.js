@@ -777,42 +777,6 @@ startRotation();
   update();
 })();
 
-/* Mobile fixed-background fallback: anchor each tile to viewport coordinates. */
-(() => {
-  const sections = [...document.querySelectorAll('.brands-section, .process-section, .quote-section, .service-page .service-enquiry, .service-page .service-faq')];
-  if (!sections.length) return;
-  const mobile = matchMedia('(max-width: 1000px), (pointer: coarse)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0;
-  const update = () => {
-    frame = 0;
-    const enabled = mobile.matches && !reduced.matches;
-    // Read all positions before changing styles to avoid repeated layout work.
-    const positions = enabled ? sections.map(section => section.getBoundingClientRect().top) : [];
-    sections.forEach((section, index) => {
-      if (enabled) {
-        section.style.backgroundAttachment = 'scroll';
-        section.style.backgroundOrigin = 'border-box';
-        section.style.backgroundPosition = `center ${-positions[index]}px`;
-      } else {
-        section.style.removeProperty('background-attachment');
-        section.style.removeProperty('background-origin');
-        section.style.removeProperty('background-position');
-      }
-    });
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule, { passive: true });
-  window.addEventListener('pageshow', schedule);
-  window.addEventListener('load', schedule);
-  mobile.addEventListener('change', schedule);
-  reduced.addEventListener('change', schedule);
-  if (window.visualViewport) visualViewport.addEventListener('resize', schedule, { passive: true });
-  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
-  update();
-})();
-
 /* Automatically rotating service announcements. */
 (() => {
   const messages = [...document.querySelectorAll('.announcement-message p')];
