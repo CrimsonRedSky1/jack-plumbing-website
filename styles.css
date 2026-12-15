@@ -863,3 +863,10 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
   .announcement { font-size: 12px; padding-block: 3px; }
   .announcement-message p { text-align: center; }
 }
+
+@media screen and (min-width: 1001px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .brands-section, .process-section, .quote-section,
+  .service-page .service-enquiry, .service-page .service-faq {
+    background-attachment: fixed;
+  }
+}
