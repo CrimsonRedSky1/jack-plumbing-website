@@ -874,3 +874,5 @@ h1 em, h2 em { font-family: Georgia, "Times New Roman", serif; font-weight: 400;
 @media (min-width: 1001px) {
   .brands-section > .container { width: 100%; }
 }
+
+.quote-form[hidden], [data-quote-fallback][hidden] { display: none; }

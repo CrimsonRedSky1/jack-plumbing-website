@@ -27,6 +27,14 @@ menuButton.addEventListener("click", () => {
 });
 
 
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && navigation.classList.contains("is-open")) {
+        menuButton.setAttribute("aria-expanded", "false");
+        navigation.classList.remove("is-open");
+        menuButton.focus();
+    }
+});
+
 navigation.addEventListener("click", (event) => {
 
     if (event.target.closest("a")) {
@@ -76,10 +84,6 @@ quoteForm.addEventListener(
             ).trim();
 
 
-        const phone =
-            String(
-                formData.get("phone") || ""
-            ).trim();
 
 
         const service =
@@ -96,7 +100,6 @@ quoteForm.addEventListener(
 
         if (
             !name ||
-            !phone ||
             !service ||
             !message
         ) {
@@ -111,7 +114,6 @@ quoteForm.addEventListener(
         const whatsappMessage = [
             "Hello TNE Plumbing, I would like to request a quote.",
             `Name: ${name}`,
-            `Phone: ${phone}`,
             `Service: ${service}`,
             `Issue: ${message}`,
         ].join("\n");
@@ -147,6 +149,9 @@ quoteForm.addEventListener(
         );
     }
 );
+quoteForm.querySelector('[type="submit"]').disabled = false;
+quoteForm.hidden = false;
+document.querySelector('[data-quote-fallback]').hidden = true;
 }
 
 
